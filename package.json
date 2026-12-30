@@ -11,8 +11,8 @@
   },
   "license": "MIT",
   "devDependencies": {
-    "acorn": "8.19.0",
+    "acorn": "8.19.2",
     "jsqr": "1.4.0",
-    "qrcode-generator": "1.4.4"
+    "qrcode-generator": "2.0.4"
   }
 }
