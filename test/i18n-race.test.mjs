@@ -2,7 +2,7 @@
 // file was loading and not attached to the page then: Home Assistant builds a view's cards and gives them
 // `hass` before it attaches them. A file that fails to load is fetched again.
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { after, test } from "node:test";
 import { pathToFileURL } from "node:url";
@@ -167,4 +167,15 @@ test("the home-inventory-card bundle ships this loader", () => {
   const { code, langs } = splitI18n(source, { stem: STEM, version: "0.0.0", outDir: dir });
   assert.ok(langs.length > 1, `languages: ${langs}`);
   for (const bit of ["new WeakRef(el)", "&retry=", "selectedLanguage", "1000 * 2 ** n"]) assert.ok(code.includes(bit), bit);
+});
+
+test("a module finds its language file by its own address, however many files the page has loaded", async () => {
+  const dir = mkdtempSync(`${tmpdir()}/i18n-module-`);
+  dirs.push(dir);
+  const table = 'const T = { en: { hi: "Hello" }, fr: { hi: "Bonjour" }, de: { hi: "Hallo" }, es: { hi: "Hola" }, it: { hi: "Ciao" } };';
+  const { code } = splitI18n(table, { stem: "some-module", version: "1.0.0", outDir: dir, module: true });
+  writeFileSync(`${dir}/some-module.mjs`, `${code}\nexport const ns = __i18n_some_module;\nexport const hi = () => T.fr.hi;\n`);
+  const { ns, hi } = await import(pathToFileURL(`${dir}/some-module.mjs`).href);
+  await ns.load("fr");
+  assert.equal(hi(), "Bonjour");
 });
