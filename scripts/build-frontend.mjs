@@ -20,7 +20,7 @@ for (const stem of readdirSync(`${root}src`).sort()) {
 }
 
 // Lazy, same-origin modules. Preserve the upstream copyright notices.
-for (const [file, name] of [["jsqr/dist/jsQR.js","scan"],["qrcode-generator/qrcode.js","label"]]) {
+for (const [file, name] of [["jsqr/dist/jsQR.js","scan"],["qrcode-generator/dist/qrcode.js","label"]]) {
   const code = readFileSync(root+"node_modules/"+file, "utf8");
   const license = name === "scan" ? readFileSync(root+"node_modules/jsqr/LICENSE","utf8") : "";
   writeFileSync(out+"/"+name+".mjs", `/*${license}*/\nconst module={exports:{}}, exports=module.exports;\n${code}\nexport default module.exports;\n`);
