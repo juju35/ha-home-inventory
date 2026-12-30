@@ -16,7 +16,7 @@ ha-icon,svg{display:block;width:24px;height:24px}
 </style><script>
 const icons=ICONS;
 customElements.define("ha-icon",class extends HTMLElement{
- connectedCallback(){this.style.display="flex";this.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="'+icons[this.getAttribute("icon").slice(4)]+'"/></svg>'}
+ connectedCallback(){this.style.display="flex";this.innerHTML='<svg style="width:var(--mdc-icon-size,24px);height:var(--mdc-icon-size,24px)" viewBox="0 0 24 24"><path fill="currentColor" d="'+icons[this.getAttribute("icon").slice(4)]+'"/></svg>'}
 });
 customElements.define("ha-card",class extends HTMLElement{
  connectedCallback(){queueMicrotask(()=>{if(!this.shadowRoot)this.attachShadow({mode:"open"}).innerHTML="<slot></slot>"})}
@@ -56,7 +56,17 @@ def render(page, dark):
         page.evaluate("([tag,dark])=>mount(tag,dark)", [tag, dark])
         if "mini" in tag:
             shot("mini")
-            page.locator("[data-do=toggle]").click()
+            button = page.locator("[data-do=toggle]")
+            for state in ("expand", "collapse"):
+                assert button.locator("ha-icon").get_attribute("icon") == "mdi:arrow-" + state
+                assert button.evaluate("""button => {
+                  const b=button.getBoundingClientRect(), h=button.parentElement.getBoundingClientRect();
+                  return b.width===24 && b.height===24 && h.right-b.right===5 && b.top-h.top===5 &&
+                    getComputedStyle(button).borderRadius==='50%';
+                }""")
+                button.press("Enter")
+                assert button.evaluate("b=>b.matches(':focus')")
+            button.click()
         page.evaluate("""() => {
           document.body.style.paddingTop='900px';
           window.scrollTo(0,document.body.scrollHeight);

@@ -15,7 +15,16 @@ i{width:40px;height:40px;flex-shrink:0;background:#398df324;color:var(--blue);bo
 small{display:block;color:var(--blue);font-size:14px;margin-top:3px}
 em{margin-left:auto;font:600 13px sans-serif;color:var(--blue);padding:4px 9px;border-radius:20px;background:#398df31a;white-space:nowrap}
 aside{position:absolute;top:6px;right:6px;gap:4px}
-aside button{min-height:32px;padding:3px}aside em{background:#f2f8ff}.night aside em{background:#152135}
+aside em{background:#f2f8ff}.night aside em{background:#152135}
+header div em{display:inline-block;margin-top:3px;padding:2px 8px}
+header>.detail{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;z-index:3;top:5px;right:5px;
+  width:24px;height:24px;border-radius:50%;display:grid;place-items:center;--mdc-icon-size:16px;
+  color:#33506b;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.night .detail{color:white;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+header .detail:hover{background:rgba(255,255,255,.75)}
+.night .detail:hover{background:rgba(255,255,255,.22)}
+.detail:focus-visible{outline:2px solid var(--primary-color,#1688dc);outline-offset:1px}
 main{padding:14px}nav{margin-bottom:12px}
 button,input,select{box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:8px 11px;min-height:40px;background:transparent;color:inherit;font:inherit;min-width:0}
 input{width:100%}button{justify-content:center;cursor:pointer;color:var(--blue);font-weight:500;flex-shrink:0}
@@ -29,5 +38,5 @@ dialog{background:var(--card-background-color,#fff);color:var(--primary-text-col
 dialog::backdrop{background:#0005}dialog img{max-width:100%;max-height:280px;display:block;margin:auto}
 form{display:grid;gap:9px}form label{display:block}input[type=checkbox]{width:auto;vertical-align:middle}
 output{color:var(--error-color,#c53434)}.warn{color:var(--error-color,#c53434)}
-@container(max-width:410px){header{padding:0 9px;gap:5px}aside{background:var(--card-background-color,#fff);border-radius:16px}header b{font-size:16px}header div{width:calc(52% - 46px)}nav button span,.row>ha-icon{display:none}aside{right:4px}aside button{padding:3px}aside em{padding:4px 6px}}
+@container(max-width:410px){header{padding:0 9px;gap:5px}aside{background:var(--card-background-color,#fff);border-radius:16px}header b{font-size:16px}header div{width:calc(52% - 46px)}nav button span,.row>ha-icon{display:none}aside{right:4px}aside em{padding:4px 6px}}
 `;

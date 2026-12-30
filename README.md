@@ -37,7 +37,7 @@ Find a cable without opening every box. Browse your rooms, search across the hou
 
 ### Home Inventory Mini
 
-Tap the chevron to open the full card. Tap outside it or use the chevron again to collapse it.
+Tap the round expand button at the top right to open the full card. Tap outside it or use the collapse button to return to the compact view.
 
 ## Prerequisites
 

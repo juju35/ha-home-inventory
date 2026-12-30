@@ -20,7 +20,7 @@ export class InventoryCard extends HTMLElement {
     this.card = this.shadowRoot.querySelector("ha-card");
     this.dialog = this.shadowRoot.querySelector("dialog");
     this.shadowRoot.addEventListener("click", (event) =>
-      this.clickAction(event.target.closest("[data-do]")?.dataset.do),
+      this.clickAction(event.target.closest("[data-do]")?.dataset.do, event),
     );
     this.card.oninput = (e) => {
       if (e.target.type === "search") {
@@ -131,7 +131,14 @@ export class InventoryCard extends HTMLElement {
       : this.error
         ? t.error
         : this.path.join(" › ") || t.room + " · " + new Set(this.items.map((r) => r.room.toLowerCase())).size;
-    const header = `<header>${scenes.get(night)}<i>${icon("package-variant-closed")}</i><div><b>${escapeText(this.config.title || t.title)}</b><small title="${escapeText(sub)}">${escapeText(sub)}</small></div><aside><em>${this.admin ? "× " + total : "—"}</em>${this.mini ? action("toggle", mini ? "chevron-down" : "chevron-up", t.details, true) : ""}</aside></header>`;
+    const label = escapeText(mini ? t.show_full : t.show_compact);
+    const detail = this.mini
+      ? `<button type="button" class="detail" data-do="toggle" title="${label}" aria-label="${label}" aria-expanded="${this.expanded ? "true" : "false"}">${icon(mini ? "arrow-expand" : "arrow-collapse")}</button>`
+      : "";
+    const count = `<em>${this.admin ? "× " + total : "—"}</em>`;
+    const header = `<header>${scenes.get(night)}<i>${icon("package-variant-closed")}</i>
+      <div><b>${escapeText(this.config.title || t.title)}</b><small title="${escapeText(sub)}">${escapeText(sub)}</small>${this.mini ? count : ""}</div>
+      ${this.mini ? detail : `<aside>${count}</aside>`}</header>`;
     let body = "";
     if (!mini && this.admin) {
       this.rows = rowsFor(this.items, this.path, this.query);
@@ -189,11 +196,13 @@ export class InventoryCard extends HTMLElement {
     if (out) out.textContent = this.t.error;
     this._content = null;
   }
-  async clickAction(id) {
+  async clickAction(id, event) {
     if (!id) return;
     if (id === "toggle") {
+      event?.stopPropagation();
       this.expanded = !this.expanded;
       this.draw();
+      if (event?.detail === 0) this.card.querySelector(".detail")?.focus({ preventScroll: true });
       return;
     }
     if (!this.admin) return;
