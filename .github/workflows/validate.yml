@@ -27,7 +27,8 @@ jobs:
     name: Version consistency
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - &checkout
+        name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -45,10 +46,7 @@ jobs:
     name: Hassfest
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - *checkout
 
       - name: Hassfest validation
         uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235 # master
@@ -57,10 +55,7 @@ jobs:
     name: Tests
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - *checkout
 
       # The frontend files are assembled from src/ (scripts/build-frontend.mjs); they are not committed.
       - name: Build the frontend
@@ -105,10 +100,7 @@ jobs:
     name: Tests (minimum Home Assistant, 2025.8.0)
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - *checkout
 
       # The frontend files are assembled from src/ (scripts/build-frontend.mjs); they are not committed.
       - name: Build the frontend
@@ -133,10 +125,7 @@ jobs:
     name: Card tests
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - *checkout
 
       # The frontend files are assembled from src/ (scripts/build-frontend.mjs); they are not committed.
       - name: Build the frontend
@@ -149,10 +138,7 @@ jobs:
     name: Translation split
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - *checkout
 
       # The frontend files are assembled from src/ (scripts/build-frontend.mjs); they are not committed.
       - name: Build the frontend
