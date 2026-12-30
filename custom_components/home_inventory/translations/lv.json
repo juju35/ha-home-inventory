@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Inventārs",
+        "description": "Izveidot lokālu inventāru"
+      }
+    },
+    "abort": {
+      "already_configured": "Jau konfigurēts"
+    }
+  },
+  "services": {
+    "add": {
+      "name": "Pievienot",
+      "description": "Pievienot · Inventārs",
+      "fields": {
+        "name": {
+          "name": "Priekšmets"
+        },
+        "quantity": {
+          "name": "Daudzums"
+        },
+        "room": {
+          "name": "Telpa"
+        },
+        "cupboard": {
+          "name": "Skapis"
+        },
+        "box": {
+          "name": "Kaste"
+        }
+      }
+    }
+  }
+}

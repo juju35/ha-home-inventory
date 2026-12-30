@@ -1,0 +1,16 @@
+{
+  "domain": "home_inventory",
+  "name": "Home Inventory",
+  "after_dependencies": ["lovelace"],
+  "categories": ["productivity_information.documents_photos"],
+  "codeowners": ["@juju35"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "websocket_api"],
+  "documentation": "https://github.com/juju35/ha-home-inventory",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/juju35/ha-home-inventory/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}

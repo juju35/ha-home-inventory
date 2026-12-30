@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Inventár",
+        "description": "Vytvoriť miestny inventár"
+      }
+    },
+    "abort": {
+      "already_configured": "Už nastavené"
+    }
+  },
+  "services": {
+    "add": {
+      "name": "Pridať",
+      "description": "Pridať · Inventár",
+      "fields": {
+        "name": {
+          "name": "Predmet"
+        },
+        "quantity": {
+          "name": "Množstvo"
+        },
+        "room": {
+          "name": "Miestnosť"
+        },
+        "cupboard": {
+          "name": "Skriňa"
+        },
+        "box": {
+          "name": "Škatuľa"
+        }
+      }
+    }
+  }
+}

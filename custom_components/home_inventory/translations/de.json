@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Inventar",
+        "description": "Lokales Inventar erstellen"
+      }
+    },
+    "abort": {
+      "already_configured": "Bereits eingerichtet"
+    }
+  },
+  "services": {
+    "add": {
+      "name": "Hinzufügen",
+      "description": "Hinzufügen · Inventar",
+      "fields": {
+        "name": {
+          "name": "Gegenstand"
+        },
+        "quantity": {
+          "name": "Anzahl"
+        },
+        "room": {
+          "name": "Raum"
+        },
+        "cupboard": {
+          "name": "Schrank"
+        },
+        "box": {
+          "name": "Kiste"
+        }
+      }
+    }
+  }
+}

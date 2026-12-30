@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Inventář",
+        "description": "Vytvořit místní inventář"
+      }
+    },
+    "abort": {
+      "already_configured": "Již nastaveno"
+    }
+  },
+  "services": {
+    "add": {
+      "name": "Přidat",
+      "description": "Přidat · Inventář",
+      "fields": {
+        "name": {
+          "name": "Předmět"
+        },
+        "quantity": {
+          "name": "Množství"
+        },
+        "room": {
+          "name": "Místnost"
+        },
+        "cupboard": {
+          "name": "Skříň"
+        },
+        "box": {
+          "name": "Krabice"
+        }
+      }
+    }
+  }
+}
