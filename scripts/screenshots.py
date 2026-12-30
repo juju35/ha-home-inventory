@@ -47,13 +47,30 @@ def route(request):
 
 def render(page, dark):
     def shot(name):
-        page.evaluate("document.getAnimations().forEach(a=>a.pause())")
+        page.evaluate("""() => {
+          function freeze(root) {
+            for (const animation of root.getAnimations()) {
+              animation.pause();
+              animation.currentTime=0;
+            }
+            for (const el of root.querySelectorAll("*")) if (el.shadowRoot) freeze(el.shadowRoot);
+          }
+          freeze(document);
+        }""")
         page.locator("ha-card").screenshot(
             path=SHOTS / (name + ("-dark" if dark else "") + ".png"), animations="disabled"
         )
 
     for tag in ("home-inventory-mini-card", "home-inventory-card"):
         page.evaluate("([tag,dark])=>mount(tag,dark)", [tag, dark])
+        page.evaluate("""() => {
+          const root=card.shadowRoot, sheet=root.querySelector("style").sheet;
+          if (!sheet.cssRules.length || !sheet.cssRules[sheet.cssRules.length-1].cssText.includes("@container"))
+            throw Error("incomplete card stylesheet");
+          const height=selector=>root.querySelector(selector).getBoundingClientRect().height;
+          if (height("header")!==90 || height("header i")!==40) throw Error("header size");
+          if (card.mini && height("ha-card")!==90) throw Error("mini ground bar");
+        }""")
         if "mini" in tag:
             shot("mini")
             button = page.locator("[data-do=toggle]")
@@ -67,13 +84,22 @@ def render(page, dark):
                 button.press("Enter")
                 assert button.evaluate("b=>b.matches(':focus')")
             button.click()
+            assert page.evaluate("card.expanded")
+            page.evaluate("document.body.click()")
+            assert not page.evaluate("card.expanded")
+            button.click()
         page.evaluate("""() => {
           document.body.style.paddingTop='900px';
           window.scrollTo(0,document.body.scrollHeight);
           const y=window.scrollY, row=card.card.querySelector('.row'),height=card.offsetHeight;
           for(let i=0;i<100;i++)card.hass={...card.hass};
           if(!row||row!==card.card.querySelector('.row')||height!==card.offsetHeight||window.scrollY!==y)throw Error('layout shift');
+          card.items=card.items.map(item=>({...item, invisible:1e-5}));
           card.draw();if(row!==card.card.querySelector('.row'))throw Error('same content');
+          card.items=card.items.map(item=>({...item, quantity:item.quantity+1}));
+          card.draw();
+          if(row===card.card.querySelector('.row')||window.scrollY!==y)throw Error('visible redraw');
+          card.items=items;card.draw();
           document.body.style.paddingTop='';
         }""")
     shot("rooms")

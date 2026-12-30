@@ -130,11 +130,34 @@ logger:
 
 ## Development
 
-Run `npm ci`, `npm test` and `node scripts/split-frontend.mjs --check`. The built frontend is generated from `src/home-inventory-card/`. Install the test dependencies with the Core constraints in [Validate](https://github.com/juju35/ha-home-inventory/blob/main/.github/workflows/validate.yml) and run `pytest`. Use `python scripts/screenshots.py` with Playwright Chromium to exercise the cards.
+The integration lives in `custom_components/home_inventory/`. Edit the card modules under
+`src/home-inventory-card/`. The build assembles them into the integration's generated frontend directory.
+Use the Python version and Core constraints from [Validate](https://github.com/juju35/ha-home-inventory/blob/main/.github/workflows/validate.yml)
+for each test environment. Install Playwright and its Chromium browser for the screenshot checks.
+
+```bash
+npm ci
+npm test
+node scripts/split-frontend.mjs --check
+python -m pytest
+python scripts/screenshots.py
+python scripts/check_screenshots.py
+pre-commit install
+pre-commit run --all-files
+```
+
+The [Screenshots workflow](https://github.com/juju35/ha-home-inventory/actions/workflows/screenshots.yml)
+renders both themes with mock data. Its bot commits updated captures to the PR branch.
 
 ### Releasing
 
-Update the manifest, Python and card versions and [changelog](https://github.com/juju35/ha-home-inventory/blob/main/CHANGELOG.md). After merge the owner runs the Release workflow manually.
+1. Set the same version in `custom_components/home_inventory/manifest.json`, `VERSION` in
+   `custom_components/home_inventory/const.py` and `HOME_INVENTORY_CARD_VERSION` in
+   `src/home-inventory-card/card-picker.js`.
+2. Document the version and date in the [changelog](https://github.com/juju35/ha-home-inventory/blob/main/CHANGELOG.md).
+3. After the checks pass and the PR is merged, the owner manually runs the
+   [Release workflow](https://github.com/juju35/ha-home-inventory/actions/workflows/release.yml) on `main`.
+   It builds the translated zip, creates the tag and publishes the release.
 
 ## Translations
 
@@ -142,8 +165,8 @@ The integration and the card follow the language of Home Assistant. Currently su
 
 | Language | Code |
 |---|---|
-| English | `en` |
 | Français | `fr` |
+| English | `en` |
 | Deutsch | `de` |
 | Español | `es` |
 | Српски | `sr` |
