@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Inwentarz",
+        "description": "Utwórz lokalny inwentarz"
+      }
+    },
+    "abort": {
+      "already_configured": "Już skonfigurowano"
+    }
+  },
+  "services": {
+    "add": {
+      "name": "Dodaj",
+      "description": "Dodaj · Inwentarz",
+      "fields": {
+        "name": {
+          "name": "Przedmiot"
+        },
+        "quantity": {
+          "name": "Ilość"
+        },
+        "room": {
+          "name": "Pokój"
+        },
+        "cupboard": {
+          "name": "Szafa"
+        },
+        "box": {
+          "name": "Pudełko"
+        }
+      }
+    }
+  }
+}

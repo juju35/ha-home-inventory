@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Inventar",
+        "description": "Opret lokal oversigt"
+      }
+    },
+    "abort": {
+      "already_configured": "Allerede konfigureret"
+    }
+  },
+  "services": {
+    "add": {
+      "name": "Tilføj",
+      "description": "Tilføj · Inventar",
+      "fields": {
+        "name": {
+          "name": "Genstand"
+        },
+        "quantity": {
+          "name": "Antal"
+        },
+        "room": {
+          "name": "Rum"
+        },
+        "cupboard": {
+          "name": "Skab"
+        },
+        "box": {
+          "name": "Kasse"
+        }
+      }
+    }
+  }
+}

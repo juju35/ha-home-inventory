@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Leltár",
+        "description": "Helyi leltár létrehozása"
+      }
+    },
+    "abort": {
+      "already_configured": "Már beállítva"
+    }
+  },
+  "services": {
+    "add": {
+      "name": "Hozzáadás",
+      "description": "Hozzáadás · Leltár",
+      "fields": {
+        "name": {
+          "name": "Tárgy"
+        },
+        "quantity": {
+          "name": "Mennyiség"
+        },
+        "room": {
+          "name": "Szoba"
+        },
+        "cupboard": {
+          "name": "Szekrény"
+        },
+        "box": {
+          "name": "Doboz"
+        }
+      }
+    }
+  }
+}

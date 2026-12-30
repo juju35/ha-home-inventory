@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Inventering",
+        "description": "Skapa en lokal inventering"
+      }
+    },
+    "abort": {
+      "already_configured": "Redan konfigurerad"
+    }
+  },
+  "services": {
+    "add": {
+      "name": "Lägg till",
+      "description": "Lägg till · Inventering",
+      "fields": {
+        "name": {
+          "name": "Föremål"
+        },
+        "quantity": {
+          "name": "Antal"
+        },
+        "room": {
+          "name": "Rum"
+        },
+        "cupboard": {
+          "name": "Skåp"
+        },
+        "box": {
+          "name": "Låda"
+        }
+      }
+    }
+  }
+}

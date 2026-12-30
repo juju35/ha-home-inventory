@@ -1,0 +1,8 @@
+{
+  "name": "Home Inventory",
+  "content_in_root": false,
+  "render_readme": true,
+  "zip_release": true,
+  "filename": "home_inventory.zip",
+  "homeassistant": "2025.8.0"
+}

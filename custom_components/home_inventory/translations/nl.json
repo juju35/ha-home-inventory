@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Inventaris",
+        "description": "Lokale inventaris maken"
+      }
+    },
+    "abort": {
+      "already_configured": "Al ingesteld"
+    }
+  },
+  "services": {
+    "add": {
+      "name": "Toevoegen",
+      "description": "Toevoegen · Inventaris",
+      "fields": {
+        "name": {
+          "name": "Voorwerp"
+        },
+        "quantity": {
+          "name": "Aantal"
+        },
+        "room": {
+          "name": "Kamer"
+        },
+        "cupboard": {
+          "name": "Kast"
+        },
+        "box": {
+          "name": "Doos"
+        }
+      }
+    }
+  }
+}

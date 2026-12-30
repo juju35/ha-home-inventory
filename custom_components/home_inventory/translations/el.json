@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Απογραφή",
+        "description": "Δημιουργία τοπικής απογραφής"
+      }
+    },
+    "abort": {
+      "already_configured": "Έχει ήδη ρυθμιστεί"
+    }
+  },
+  "services": {
+    "add": {
+      "name": "Προσθήκη",
+      "description": "Προσθήκη · Απογραφή",
+      "fields": {
+        "name": {
+          "name": "Αντικείμενο"
+        },
+        "quantity": {
+          "name": "Ποσότητα"
+        },
+        "room": {
+          "name": "Δωμάτιο"
+        },
+        "cupboard": {
+          "name": "Ντουλάπι"
+        },
+        "box": {
+          "name": "Κουτί"
+        }
+      }
+    }
+  }
+}

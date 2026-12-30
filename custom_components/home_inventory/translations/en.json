@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Inventory",
+        "description": "Create a local inventory"
+      }
+    },
+    "abort": {
+      "already_configured": "Already configured"
+    }
+  },
+  "services": {
+    "add": {
+      "name": "Add",
+      "description": "Add · Inventory",
+      "fields": {
+        "name": {
+          "name": "Item"
+        },
+        "quantity": {
+          "name": "Quantity"
+        },
+        "room": {
+          "name": "Room"
+        },
+        "cupboard": {
+          "name": "Cupboard"
+        },
+        "box": {
+          "name": "Box"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Инвентар",
+        "description": "Създай локален инвентар"
+      }
+    },
+    "abort": {
+      "already_configured": "Вече е настроено"
+    }
+  },
+  "services": {
+    "add": {
+      "name": "Добави",
+      "description": "Добави · Инвентар",
+      "fields": {
+        "name": {
+          "name": "Предмет"
+        },
+        "quantity": {
+          "name": "Количество"
+        },
+        "room": {
+          "name": "Стая"
+        },
+        "cupboard": {
+          "name": "Шкаф"
+        },
+        "box": {
+          "name": "Кутия"
+        }
+      }
+    }
+  }
+}

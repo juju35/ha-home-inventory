@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Inventaire",
+        "description": "Créer un inventaire local"
+      }
+    },
+    "abort": {
+      "already_configured": "Déjà configuré"
+    }
+  },
+  "services": {
+    "add": {
+      "name": "Ajouter",
+      "description": "Ajouter · Inventaire",
+      "fields": {
+        "name": {
+          "name": "Objet"
+        },
+        "quantity": {
+          "name": "Quantité"
+        },
+        "room": {
+          "name": "Pièce"
+        },
+        "cupboard": {
+          "name": "Meuble"
+        },
+        "box": {
+          "name": "Boîte"
+        }
+      }
+    }
+  }
+}

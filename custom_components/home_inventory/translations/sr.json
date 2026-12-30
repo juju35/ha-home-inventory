@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Инвентар",
+        "description": "Направи локални инвентар"
+      }
+    },
+    "abort": {
+      "already_configured": "Већ подешено"
+    }
+  },
+  "services": {
+    "add": {
+      "name": "Додај",
+      "description": "Додај · Инвентар",
+      "fields": {
+        "name": {
+          "name": "Предмет"
+        },
+        "quantity": {
+          "name": "Количина"
+        },
+        "room": {
+          "name": "Соба"
+        },
+        "cupboard": {
+          "name": "Ормар"
+        },
+        "box": {
+          "name": "Кутија"
+        }
+      }
+    }
+  }
+}
