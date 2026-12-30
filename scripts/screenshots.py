@@ -105,7 +105,13 @@ with sync_playwright() as pw:
     )
     page = browser.new_page(viewport={"width": 520, "height": 780})
     page.route("**/*", route)
-    page.on("pageerror", print)
+    errors = []
+
+    def report_error(error):
+        """Route browser exceptions through a Python callback on every Playwright version."""
+        errors.append(str(error))
+
+    page.on("pageerror", report_error)
     page.goto("https://mock.invalid/")
     for dark in (False, True):
         render(page, dark)
@@ -117,3 +123,4 @@ with sync_playwright() as pw:
       if(editor.shadowRoot.querySelector('input').value!=='Garage')throw Error('editor');
     }""")
     browser.close()
+    assert not errors, errors
