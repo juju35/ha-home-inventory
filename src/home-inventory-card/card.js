@@ -2,9 +2,17 @@ export const icon = (name) => `<ha-icon icon="mdi:${name}"></ha-icon>`;
 export const action = (id, glyph, text, hide = false) =>
   `<button type="button" data-do="${id}" aria-label="${escapeText(text)}">${icon(glyph)}${hide ? "" : `<span>${escapeText(text)}</span>`}</button>`;
 const scenes = new Map();
+// Rows written at first, then each time the list is scrolled near its end.
+const PAGE = 60;
 export class InventoryCard extends HTMLElement {
   static getStubConfig() {
     return {};
+  }
+  getGridOptions() {
+    return this.mini && !this.expanded ? { columns: 6, min_columns: 6 } : { columns: 12, min_columns: 6 };
+  }
+  getCardSize() {
+    return this.mini && !this.expanded ? 2 : 8;
   }
   static getConfigElement() {
     return document.createElement("home-inventory-card-editor");
@@ -15,6 +23,7 @@ export class InventoryCard extends HTMLElement {
     this.query = "";
     this.items = [];
     this.config = {};
+    this.limit = PAGE;
     this.attachShadow({ mode: "open" }).innerHTML =
       `<style>${inventoryStyle}</style><ha-card></ha-card><dialog></dialog>`;
     this.card = this.shadowRoot.querySelector("ha-card");
@@ -28,6 +37,19 @@ export class InventoryCard extends HTMLElement {
         this.draw();
       }
     };
+    // A scroll event does not bubble: it is caught on its way down.
+    this.card.addEventListener(
+      "scroll",
+      ({ target }) => {
+        if (this.rows?.length > this.limit && target.scrollTop + target.clientHeight > target.scrollHeight - 400) {
+          this.limit += PAGE;
+          this.draw();
+        }
+      },
+      true,
+    );
+    // Home Assistant is back after a restart or a lost connection: the list is asked for again.
+    this.ready = () => this.restart();
     this.outside = (e) => {
       if (this.mini && this.expanded && !this.dialog.open && !e.composedPath().includes(this)) {
         this.expanded = false;
@@ -38,7 +60,7 @@ export class InventoryCard extends HTMLElement {
   }
   setConfig(config) {
     this.config = config;
-    this._content = null;
+    this._parts = null;
     this.draw();
   }
   get hass() {
@@ -69,16 +91,37 @@ export class InventoryCard extends HTMLElement {
   }
   disconnectedCallback() {
     document.removeEventListener("click", this.outside);
-    this.stop();
+    this.pause();
+    this.closeDialog();
+    this.path = [];
+    this.query = "";
     this.expanded = false;
+    // The list stays: the card has its height again as soon as the page is shown.
     this.draw();
   }
-  stop() {
-    this.token = null;
-    this.unsub?.();
-    this.unsub = null;
+  closeDialog() {
     this.dialog.close();
     this.dialog.replaceChildren();
+  }
+  // Leaves the subscription, and keeps what is on screen.
+  pause() {
+    this.token = null;
+    clearTimeout(this.retry);
+    this.connection?.removeEventListener?.("ready", this.ready);
+    this.connection = null;
+    const { unsub } = this;
+    this.unsub = null;
+    // After a lost connection, Home Assistant no longer knows this subscription.
+    Promise.resolve(unsub?.()).catch(() => {});
+  }
+  restart() {
+    this.pause();
+    this.start();
+  }
+  // Another user or another server: nothing of the previous list is kept.
+  stop() {
+    this.pause();
+    this.closeDialog();
     this.rows = [];
     this.items = [];
     this.path = [];
@@ -86,31 +129,42 @@ export class InventoryCard extends HTMLElement {
     this.revision = null;
     this.error = false;
   }
+  // The integration is reloading, or not started yet.
+  failed() {
+    this.error = true;
+    clearTimeout(this.retry);
+    this.retry = setTimeout(() => this.restart(), 5000);
+    this.draw();
+  }
   start() {
     if (!this.isConnected || !this.admin || this.token) return;
     const token = {};
     this.token = token;
-    this.hass.connection
+    this.connection = this.hass.connection;
+    this.connection.addEventListener?.("ready", this.ready);
+    this.connection
       .subscribeMessage(
         (data) => {
           if (this.token !== token) return;
-          this.error = data.revision < 0;
+          if (data.revision < 0) {
+            this.dialog.close();
+            this.failed();
+            return;
+          }
+          this.error = false;
           this.items = data.items;
           this.revision = data.revision;
-          if (this.error) this.dialog.close();
           this.draw();
         },
         { type: "home_inventory/watch" },
+        { resubscribe: false },
       )
       .then((fn) => {
         if (this.token === token) this.unsub = fn;
-        else fn();
+        else Promise.resolve(fn()).catch(() => {});
       })
       .catch(() => {
-        if (this.token === token) {
-          this.error = true;
-          this.draw();
-        }
+        if (this.token === token) this.failed();
       });
   }
   get t() {
@@ -123,9 +177,15 @@ export class InventoryCard extends HTMLElement {
     const night =
       this.config.illustration_theme === "night" ||
       (!["night", "day"].includes(this.config.illustration_theme) && !!this.hass.themes?.darkMode);
-    this.card.classList.toggle("night", night);
+    this.card.classList.toggle("dark", !!this.hass.themes?.darkMode);
     if (!scenes.has(night)) scenes.set(night, scene("inv", night));
-    const total = this.items.reduce((sum, row) => sum + row.quantity, 0);
+    // Another place or another search: its list starts at the top.
+    const place = JSON.stringify([this.path, this.query]);
+    const moved = place !== this.place;
+    if (moved) this.limit = PAGE;
+    this.place = place;
+    this.rows = this.admin ? rowsFor(this.items, this.path, mini ? "" : this.query) : [];
+    const total = this.rows.reduce((sum, row) => sum + row.quantity, 0);
     const sub = !this.admin
       ? t.admin
       : this.error
@@ -136,13 +196,13 @@ export class InventoryCard extends HTMLElement {
       ? `<button type="button" class="detail" data-do="toggle" title="${label}" aria-label="${label}" aria-expanded="${this.expanded ? "true" : "false"}">${icon(mini ? "arrow-expand" : "arrow-collapse")}</button>`
       : "";
     const count = `<em>${this.admin ? "× " + total : "—"}</em>`;
-    const header = `<header>${scenes.get(night)}<i>${icon("package-variant-closed")}</i>
+    const header = `<header class="${night ? "night" : ""}">${scenes.get(night)}<i>${icon("package-variant-closed")}</i>
       <div><b>${escapeText(this.config.title || t.title)}</b><small title="${escapeText(sub)}">${escapeText(sub)}</small>${this.mini ? count : ""}</div>
       ${this.mini ? detail : `<aside>${count}</aside>`}</header>`;
-    let body = "";
+    const parts = { header };
     if (!mini && this.admin) {
-      this.rows = rowsFor(this.items, this.path, this.query);
       const tiles = this.rows
+        .slice(0, this.limit)
         .map((r, index) => {
           const desc = r.key ? levels.map((k) => r[k]).join(" · ") : t.box + " · " + r.locations.size;
           const glyph = r.key
@@ -155,46 +215,54 @@ export class InventoryCard extends HTMLElement {
         .join("");
       const label =
         this.path.length === 3 && this.rows.length && !this.query ? action("label", "qrcode", t.label) : "";
-      body = `<main><nav>${this.path.length ? action("back", "arrow-left", t.back, true) : ""}<input type="search" aria-label="${t.search}" placeholder="${t.search}" value="${escapeText(this.query)}">${action("scan", "qrcode-scan", t.scan)}<input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden></nav><output></output><section>${tiles || (this.revision == null ? "…" : t.empty)}</section><footer>${this.error ? action("refresh", "refresh", t.refresh) : action("add", "plus-circle-outline", t.add) + label}</footer></main>`;
+      parts.nav = `${this.path.length ? action("back", "arrow-left", t.back, true) : ""}<input type="search" aria-label="${t.search}" placeholder="${t.search}">${action("scan", "qrcode-scan", t.scan)}<input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>`;
+      parts.section = tiles || (this.revision == null ? "…" : t.empty);
+      parts.footer = this.error
+        ? action("refresh", "refresh", t.refresh)
+        : action("add", "plus-circle-outline", t.add) + label;
     }
-    this._fill(header + body);
+    this._fill(parts, moved);
   }
-  _fill(html) {
-    if (html === this._content) return;
-    const active = this.shadowRoot.activeElement;
-    const scroll = this.card.querySelector("section")?.scrollTop || 0;
-    const start = active?.selectionStart,
-      end = active?.selectionEnd;
-    this.card.innerHTML = html;
-    this._content = html;
-    const section = this.card.querySelector("section");
-    if (section) section.scrollTop = scroll;
-    if (active?.type === "search") {
-      const input = this.card.querySelector("input");
-      input?.focus({ preventScroll: true });
-      input?.setSelectionRange(start, end);
+  // Writes the parts that changed, and only those: typing a search leaves its field alone.
+  _fill(parts, moved) {
+    const { activeElement } = this.shadowRoot;
+    const focused = activeElement?.dataset.do;
+    const scroll = moved ? 0 : this.card.querySelector("section")?.scrollTop || 0;
+    if (!this._parts || "nav" in this._parts !== "nav" in parts) {
+      this.card.innerHTML = `<div class="top"></div>${"nav" in parts ? "<main><nav></nav><output></output><section></section><footer></footer></main>" : ""}`;
+      this._parts = {};
     }
+    for (const [name, html] of Object.entries(parts))
+      if (this._parts[name] !== html) this.card.querySelector(name === "header" ? ".top" : name).innerHTML = html;
+    this._parts = parts;
+    const section = this.card.querySelector("section");
+    if (section && section.scrollTop !== scroll) section.scrollTop = scroll;
+    const search = this.card.querySelector('[type="search"]');
+    if (search && search.value !== this.query) search.value = this.query;
+    // The keyboard goes on from the button it pressed, or from the first one of the new place.
+    if (focused && !activeElement.isConnected)
+      (this.card.querySelector(`[data-do="${focused}"]`) || this.card.querySelector(".row"))?.focus({ preventScroll: true });
     const file = this.card.querySelector('[type="file"]');
     if (file)
       file.onchange = async () => {
-        const token = this.token;
+        const { token } = this;
         try {
           const path = await scanBox(file.files[0], this.items);
           if (token !== this.token) return;
+          this.message("");
           this.path = path;
           this.query = "";
           this.draw();
         } catch {
-          this.fail();
+          this.message(this.t.error);
         } finally {
           file.value = "";
         }
       };
   }
-  fail() {
+  message(text) {
     const out = (this.dialog.open ? this.dialog : this.card).querySelector("output");
-    if (out) out.textContent = this.t.error;
-    this._content = null;
+    if (out) out.textContent = text;
   }
   async clickAction(id, event) {
     if (!id) return;
@@ -206,14 +274,12 @@ export class InventoryCard extends HTMLElement {
       return;
     }
     if (!this.admin) return;
+    this.message("");
     if (id === "cancel") {
       this.dialog.close();
       return;
     }
-    if (id === "refresh") {
-      this.stop();
-      this.start();
-    }
+    if (id === "refresh") this.restart();
     if (id === "scan") this.card.querySelector('[type="file"]').click();
     if (id === "back") {
       this.path.pop();
@@ -235,13 +301,13 @@ export class InventoryCard extends HTMLElement {
           true,
         );
       } catch {
-        this.fail();
+        this.message(this.t.error);
       }
     }
     if (id === "print") {
       const page = window.open("", "_blank");
       if (!page) {
-        this.fail();
+        this.message(this.t.error);
         return;
       }
       page.opener = null;
@@ -281,7 +347,7 @@ export class InventoryCard extends HTMLElement {
         .then((data) => {
           if (data && form.isConnected) form.querySelector("img").src = "data:image/jpeg;base64," + data;
         })
-        .catch(() => this.fail());
+        .catch(() => this.message(this.t.error));
     const submit = async (remove) => {
       if (form.busy) return;
       form.busy = true;

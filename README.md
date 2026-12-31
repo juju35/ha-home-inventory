@@ -30,7 +30,7 @@ Find a cable without opening every box. Browse your rooms, search across the hou
 ### Home Inventory
 
 - Tap **Add** and enter the item, room, cupboard, box and quantity. Use the same names to group items. For an open shelf you can use the shelf name as the box.
-- Tap a room, a cupboard and a box to narrow the list. Tap an item to edit it, move it, replace its photo or confirm deletion.
+- Tap a room, a cupboard and a box to narrow the list. The number at the top right counts the items there. Tap an item to edit it, move it, replace its photo or confirm deletion.
 - Search by name or by any part of the location. Clear the search to return to the previous level.
 - In a box, select **Label** and **Print**. Allow the print window. Use **Scan** to photograph the label or select its image on desktop. The QR contains an opaque identifier. It is not a public link.
 - The last item leaving a box retires that label. Print a new one if you recreate the box.
@@ -116,7 +116,7 @@ Diagnostics include record and photo counts only. Removing the integration delet
 
 ## How it works
 
-The integration saves up to 1,000 records in a private local store. Cards subscribe to the list and request a photo only when opening an item. If another administrator changes the list during an edit, reopen the item before saving.
+The integration saves up to 1,000 records in a private local store, and their photos in a second one. Cards subscribe to the list and request a photo only when opening an item. If another administrator changes the list during an edit, reopen the item before saving.
 
 Names are limited to 80 characters and quantities to 1–9,999. Choose a JPEG, PNG or WebP up to 8 MiB. The browser resizes photos to 360 pixels on the longest side and encodes them as JPEG. Encoded photos are limited to 100,000 characters each and 10 million combined. QR generation and decoding run locally with [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) and [jsQR](https://github.com/cozmo/jsQR).
 
@@ -137,6 +137,7 @@ for each test environment. Install Playwright and its Chromium browser for the s
 
 ```bash
 npm ci
+npx playwright install chromium
 npm test
 node scripts/split-frontend.mjs --check
 python -m pytest
