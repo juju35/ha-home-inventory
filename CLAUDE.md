@@ -11,26 +11,104 @@
 - **External contributions**: add the contributor as a commit **co-author** (their GitHub
   noreply address) **only** when they supplied a patch/PR or a translation — never for a
   mere idea or feature issue.
+- Keep history clean and linear: small, focused commits, one logical change each.
+- `main` is protected by a ruleset: **squash-merge only**, the commit message is the PR
+  **title + description** (not the commit list, so the screenshots bot's commits never
+  reach `main`); tags follow a `v*` ruleset.
 
-## Before a PR
+## Before opening a PR — run the checks locally
+CI mirrors these; running them first avoids round-trips:
+```sh
+npm ci && node scripts/build-frontend.mjs   # assembles the frontend (not committed) the checks below read
+pre-commit run -a
+vulture custom_components .vulture_whitelist.py --min-confidence 60
+npx --yes jscpd@5.4.2 .
+pytest
+node --test test/*.test.mjs
+```
 
-Run npm ci, npm test, node scripts/split-frontend.mjs --check, pytest with both sets of constraints in validate.yml,
-ruff check ., ruff format --check ., pre-commit run --all-files, npx jscpd . and
-vulture custom_components .vulture_whitelist.py --min-confidence 60. Run scripts/screenshots.py with Playwright.
-Review both themes in WebKit. Only the screenshot bot commits captures. Use neutral English examples.
+## Releasing — how it works here
+**No merge publishes a release**, a `feat` or a `fix` included: a release is started by hand only, with the Release
+workflow (`gh workflow run release.yml`), when the maintainer asks for it. It publishes the version of `main` if it
+has no tag yet. The notes
+gather the CHANGELOG sections of every version since the previous tag.
+**Never create a tag by hand.**
 
-## Releases
+The `Version consistency` check (validate.yml) requires the **same version in every place**,
+or the release fails.
 
-A shipped change updates CHANGELOG.md, manifest.json, const.py and HOME_INVENTORY_CARD_VERSION together.
-Use SemVer, include the version in the PR title and leave tooling or documentation changes unversioned.
-Only the owner dispatches Release after merge. Never push tags manually.
+## Bumping the version
+This is an **INTEGRATION** repo. A bump is complete only when **every** file below
+carries the new version, updated together in one commit:
+1. `CHANGELOG.md` → add a "## X.Y.Z - YYYY-MM-DD" section at the top (`### Features` | `Fixes` | `Performance` | `Maintenance`).
+2. `custom_components/home_inventory/manifest.json` → `"version": "X.Y.Z"`.
+3. `custom_components/home_inventory/const.py` → `VERSION: Final = "X.Y.Z"`.
+4. `src/home-inventory-card/card-picker.js` → `HOME_INVENTORY_CARD_VERSION = 'X.Y.Z'` (assembled into `custom_components/home_inventory/frontend/home-inventory-card.js`).
+- Bump rule: `fix` → patch, `feat` → minor, breaking change → major.
+- **Bump only when what users install changes** (shipped code, translations, assets of the
+  release). CI, workflows, tests, screenshots, README, lint config, CLAUDE.md: no bump, no
+  CHANGELOG entry, no version in the title (e.g. `ci: …`, `docs: …`, `test: …`, `chore: …`).
+- A change that waits for the next version goes under `## Unreleased` at the top of the changelog, without a
+  bump; the next bump turns that heading into its own `## X.Y.Z - YYYY-MM-DD` section.
+- A bumping PR/commit title carries the version in parentheses, e.g. `feat: new option (X.Y.Z)`.
 
-## Layout and conventions
+## README layout
+- Header order: H1, then the badge row, then the repo's **own logo** centered under the badges —
+  `<p align="center"><img src=".../custom_components/home_inventory/brand/icon.png" width="120"></p>`.
+- **Brand logos**: none here (the integration works alone).
+- Keep image `width`/`height` bounded so it doesn't render oversized (HACS/Marketplace).
+- The README is consumed by the **homeassistant-projects** showcase site at build — keep its
+  structure intact. Keep the **Marketplace** install section (badge/button, "Settings →
+  Marketplace → Add from link", `/local/community/` resources) and the **Buy Me a Coffee**
+  link; the public description must not mention the author's city.
 
-Keep this repository independent. The Python integration and its AGENT.md live in custom_components/home_inventory.
-Edit frontend modules in src/home-inventory-card and list them in index.js. Never commit generated frontend files.
-Keep all 22 locales in sync in i18n and translations. The release includes English inline and splits the other files.
-Keep the 90 px scene, status pill, outlined actions, 40 px icons and 10 px tiles. Keep ha-card mounted, preserve scroll,
-skip identical redraws and retain a working mini detail toggle and visual editor. Document YAML and UI options together.
-Follow the README section order. This standalone integration has no Supported integrations section or separate manual.
-Use Marketplace wording. Reply to issues in the reporter's language. Do not include real inventory details in examples.
+## Supported integrations
+This is a **standalone integration** (it keeps its own data, with its own cards): it has **no** `## Supported integrations` section.
+
+## Data
+- Only administrators and automations read or change the inventory: every command and action checks it.
+- The list and the photos are two private stores: a change that touches no photo never writes the photos.
+- No name, place, label or photo in the diagnostics, the logs or the examples.
+- The architecture and the detailed rules are in `custom_components/home_inventory/AGENT.md`.
+
+## Source layout
+- The card's source is split into ES modules in `src/home-inventory-card/` (entry `src/home-inventory-card/index.js`), assembled by
+  `scripts/build-frontend.mjs` (`scripts/bundle.mjs`) into `custom_components/home_inventory/frontend/home-inventory-card.js`, the
+  classic script Home Assistant serves: modules concatenated in the order of the entry file, import lines removed,
+  `export` keywords dropped. The assembled file is **not committed** (`.gitignore`): build it before the tests, the
+  screenshots and `scripts/split-frontend.mjs`.
+- Modules share one scope once assembled, so keep top-level names unique across modules; a new module must be listed
+  in `index.js`.
+- Translations: one file per language in `src/home-inventory-card/i18n/<lang>.js` (`export default { … };`), gathered by the
+  table file next to them and rebuilt into a single object literal at build for `scripts/i18n-split.mjs`.
+
+## Translations
+- English is the source. Keep every language in sync when a user-facing string changes.
+- Languages to keep in sync: en, fr, de, es, it, nl, pt, pl, sr, sr-Latn, ro, da, sv, bg, ru, uk, hu, sk, cs, sl, lv, el (no Irish or Maltese).
+- Integration strings: `custom_components/home_inventory/translations/*.json` (all languages).
+- Card UI strings are split per language by `scripts/i18n-split.mjs`; the non-English outputs are generated — **do not hand-edit them**; a CI check fails if the split is stale.
+
+## Screenshots — do not edit or commit them by hand
+The Screenshots workflow regenerates them on the PR branch and commits them as the
+`juju35-screenshots[bot]` GitHub App, so the PR checks re-run on that commit by themselves.
+Comparison is exact. They are English, with light/dark twins, neutral/mock data, and never
+real family names. **One GIF per distinct animation/state/variant** (not one per repo).
+No capture that serves no purpose: every file in `screenshots/` is shown in the README, and the README shows only captures the scripts render — `scripts/check_screenshots.py` (pre-commit hook `screenshots-used`, run in CI) fails otherwise. A capture no longer shown is removed from the screenshot list and deleted; a new one is added to the README with its twin. Tests on `screenshots/` flag only orphan files, never a capture just listed and not rendered yet (the workflow commits it after the first push).
+
+## Cards — UX & rendering
+- Check rendering under **WebKit/Safari** (a `subgrid`-at-`:hover` bug has bitten before).
+- New card or visual rework: **propose design options to choose from** before implementing.
+- Visual editor: a mini-card's editor also exposes the **full-card options its expanded view
+  uses** (README marks them "both"); complex options (lists/objects) stay **YAML-only**,
+  flagged in the README.
+
+- Keep the same `<ha-card>`, the search field being typed in, the keyboard focus and the scroll position through a
+  redraw; a long list is written by parts.
+
+## Conventions
+- Prefer YAML over UI configuration; keep configurations minimal; test iteratively.
+- Keep `ha-*` repos **independent**: no shared/factored code across repos — duplication is fine.
+- English-only README and screenshots; mock/neutral data in any published screenshot.
+- Call it the **Marketplace** (Home Assistant 2026.11), not HACS, in docs, issue comments
+  and user replies.
+- Reply to GitHub issues in the **language of the issue / reporter**, not French by default.

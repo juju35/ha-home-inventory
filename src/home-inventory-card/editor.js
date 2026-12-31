@@ -35,6 +35,9 @@ for (const [tag, ctor] of [
     (window.customCards ??= []).push({
       type: tag,
       name: ctor === InventoryMini ? "Home Inventory Mini" : "Home Inventory",
+      description: "Find an item by room, cupboard and box, with photos and QR labels.",
       preview: true,
+      documentationURL: "https://github.com/juju35/ha-home-inventory",
     });
 }
+console.info(`%c HA-HOME-INVENTORY %c v${HOME_INVENTORY_CARD_VERSION} `, "background:#2563eb;color:#fff;font-weight:700", "");

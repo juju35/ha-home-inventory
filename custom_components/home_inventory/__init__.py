@@ -12,7 +12,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.storage import Store
 
 from .access import require_admin
-from .const import DOMAIN, VERSION
+from .const import ALBUM, DOMAIN, VERSION
 from .coordinator import FIELDS, PHOTO, TOKEN, Inventory
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -56,7 +56,8 @@ async def async_unload_entry(hass, entry):
 
 async def async_remove_entry(hass, entry):
     """Remove local data only on explicit removal."""
-    await Store(hass, 1, DOMAIN).async_remove()
+    for key in (DOMAIN, ALBUM):
+        await Store(hass, 1, key).async_remove()
 
 
 @websocket_api.websocket_command({vol.Required("type"): DOMAIN + "/watch"})

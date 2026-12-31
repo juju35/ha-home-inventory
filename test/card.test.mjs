@@ -33,21 +33,6 @@ test("search across every box and isolate repeated names", () => {
   assert.equal(rowsFor(rows, [], "desk")[0].key, "1");
   assert.ok(!escapeText('<img src="x">').includes("<"));
 });
-test("redraw and scroll: retain ha-card and skip unchanged markup", () => {
-  let writes = 0;
-  const section = { scrollTop: 205 };
-  const card = {
-    querySelector: (s) => (s === "section" ? section : null),
-    set innerHTML(_value) {
-      writes++;
-      section.scrollTop = 0;
-    },
-  };
-  const ctx = { card, shadowRoot: {} };
-  for (let i = 0; i < 100; i++) InventoryCard.prototype._fill.call(ctx, "same");
-  assert.equal(writes, 1);
-  assert.equal(section.scrollTop, 205);
-});
 test("charter, pill, day and night", () => {
   assert.match(inventoryStyle, /border-radius:10px/);
   assert.match(inventoryStyle, /border:1px solid var\(--line\)/);

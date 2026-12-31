@@ -1,10 +1,11 @@
 export const inventoryStyle = `
 :host{display:block;color:var(--primary-text-color,#202f42);--line:color-mix(in srgb,currentColor 18%,transparent);--blue:#185fa6;container-type:inline-size}
 ha-card{display:block;overflow:hidden;background:var(--ha-card-background,var(--card-background-color,#fff));border-radius:var(--ha-card-border-radius,16px)}
-.night{--blue:#9acbff}
+.dark,.night{--blue:#9acbff}
+header:not(.night){--blue:#185fa6}
 header,nav,button,section,footer,i,aside{display:flex;align-items:center;gap:9px}
 header{height:90px;position:relative;padding:0 14px;box-sizing:border-box;color:#172b41}
-.night header{color:#eef5ff}
+.night{color:#eef5ff}
 header>*{position:relative}
 .scene{position:absolute;inset:0;width:100%;height:90px}
 header i,header div{margin-bottom:10px}
@@ -15,7 +16,7 @@ i{width:40px;height:40px;flex-shrink:0;background:#398df324;color:var(--blue);bo
 small{display:block;color:var(--blue);font-size:14px;margin-top:3px}
 em{margin-left:auto;font:600 13px sans-serif;color:var(--blue);padding:4px 9px;border-radius:20px;background:#398df31a;white-space:nowrap}
 aside{position:absolute;top:6px;right:6px;gap:4px}
-aside em{background:#f2f8ff}.night aside em{background:#152135}
+aside em{background:#f2f8ff}header.night aside em{background:#152135}
 header div em{display:inline-block;margin-top:3px;padding:2px 8px}
 header>.detail{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;z-index:3;top:5px;right:5px;
   width:24px;height:24px;border-radius:50%;display:grid;place-items:center;--mdc-icon-size:16px;

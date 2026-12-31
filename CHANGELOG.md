@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.2 - 2026-12-31
+
+### Fixes
+- Opening a room, a cupboard or a box starts at the top of its list.
+- The number in the header counts what is in the place shown, not in the whole house.
+- **After a restart** of Home Assistant or a reload of the integration, the card finds the inventory again by itself, and keeps the list on screen meanwhile.
+- The error of a label that cannot be made stays readable.
+- With `illustration_theme: night` on a light dashboard (or `day` on a dark one), only the header changes colours.
+- **Keyboard**: the focus stays in the card after each button.
+
+### Performance
+- **Large inventories**: the card writes 60 rows at first, and the next ones as you scroll. The search field answers at once.
+- Photos are saved in a file of their own: changing a name or a quantity no longer writes them all again. Yours move there with your next change.
+- The QR code tools are half as heavy, and the card's files are compressed.
+
 ## 1.0.1 - 2026-12-30
 
 ### Fixes
