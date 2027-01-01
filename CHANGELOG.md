@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3 - 2027-01-01
+
+### Fixes
+- **Integration icon**: a box with a QR code badge, in the common style of the integrations.
+
 ## 1.0.2 - 2026-12-31
 
 ### Fixes
