@@ -231,15 +231,15 @@ export class InventoryCard extends HTMLElement {
     const { activeElement } = this.shadowRoot;
     const focused = activeElement?.dataset.do;
     const scroll = moved ? 0 : this.card.querySelector("section")?.scrollTop || 0;
+    // The box already out goes on from where it was when its header is written again; another one starts afresh.
+    const moving = () => this.shadowRoot.getAnimations().find((run) => run.animationName === "hi-out");
+    const before = this._parts?.header === parts.header ? null : moving();
+    const since = before?.startTime;
+    const label = before?.effect.target.getAttribute("class");
     if (!this._parts || "nav" in this._parts !== "nav" in parts) {
       this.card.innerHTML = `<div class="top"></div>${"nav" in parts ? "<main><nav></nav><output></output><section></section><footer></footer></main>" : ""}`;
       this._parts = {};
     }
-    // The box already out goes on from where it was when its header is written again; another one starts afresh.
-    const moving = () => this.shadowRoot.getAnimations().find((run) => run.animationName === "hi-out");
-    const before = this._parts.header === parts.header ? null : moving();
-    const since = before?.startTime;
-    const label = before?.effect.target.getAttribute("class");
     for (const [name, html] of Object.entries(parts))
       if (this._parts[name] !== html) this.card.querySelector(name === "header" ? ".top" : name).innerHTML = html;
     const after = since == null ? null : moving();
