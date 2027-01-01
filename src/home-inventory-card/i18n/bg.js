@@ -21,6 +21,7 @@ export default {
   "show_full": "Покажи цялата карта",
   "show_compact": "Обратно към компактния изглед",
   "heading": "Заглавие",
+  "animations": "Анимации",
   "theme": "Тема",
   "day": "Ден",
   "night": "Нощ",

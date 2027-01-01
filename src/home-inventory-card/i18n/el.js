@@ -21,6 +21,7 @@ export default {
   "show_full": "Εμφάνιση πλήρους κάρτας",
   "show_compact": "Επιστροφή στη συμπαγή προβολή",
   "heading": "Τίτλος",
+  "animations": "Κινούμενα σχέδια",
   "theme": "Θέμα",
   "day": "Ημέρα",
   "night": "Νύχτα",

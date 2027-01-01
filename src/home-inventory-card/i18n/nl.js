@@ -21,6 +21,7 @@ export default {
   "show_full": "Volledige kaart tonen",
   "show_compact": "Terug naar de compacte weergave",
   "heading": "Titel",
+  "animations": "Animaties",
   "theme": "Thema",
   "day": "Dag",
   "night": "Nacht",

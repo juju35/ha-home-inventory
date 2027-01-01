@@ -196,7 +196,10 @@ export class InventoryCard extends HTMLElement {
       ? `<button type="button" class="detail" data-do="toggle" title="${label}" aria-label="${label}" aria-expanded="${this.expanded ? "true" : "false"}">${icon(mini ? "arrow-expand" : "arrow-collapse")}</button>`
       : "";
     const count = `<em>${this.admin ? "× " + total : "—"}</em>`;
-    const header = `<header class="${night ? "night" : ""}">${scenes.get(night)}<i>${icon("package-variant-closed")}</i>
+    // The items shown are all in one box: it is the one that comes out, when the drawing has it.
+    const boxes = new Set(this.rows.map((r) => (r.key ? r.box.trim().toUpperCase() : "")));
+    const [out] = boxes.size === 1 && SCENE_BOXES.includes([...boxes][0]) ? boxes : [""];
+    const header = `<header class="${night ? "night" : ""}${out && ` out-${out}`}">${scenes.get(night)}<i>${icon("package-variant-closed")}</i>
       <div><b>${escapeText(this.config.title || t.title)}</b><small title="${escapeText(sub)}">${escapeText(sub)}</small>${this.mini ? count : ""}</div>
       ${this.mini ? detail : `<aside>${count}</aside>`}</header>`;
     const parts = { header };

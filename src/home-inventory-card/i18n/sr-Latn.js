@@ -21,6 +21,7 @@ export default {
   "show_full": "Prikaži celu karticu",
   "show_compact": "Nazad na kompaktni prikaz",
   "heading": "Naslov",
+  "animations": "Animacije",
   "theme": "Tema",
   "day": "Dan",
   "night": "Noć",

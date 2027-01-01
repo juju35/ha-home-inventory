@@ -1,8 +1,10 @@
+// The boxes of the drawing, by their label.
+export const SCENE_BOXES = ["A1", "A2", "B1", "B2", "C1"];
 export function scene(n, d) {
   const id = n + (d ? "d" : "l"),
     fill = (k) => "url(#" + k + id + ")",
     box = (x, y, w, c, label) =>
-      `<g transform="translate(${x} ${y})"><rect y="2" width="${w}" height="23" rx="2" fill="#241708" opacity=".36"/><rect width="${w}" height="22" rx="2" fill="${c}"/><rect width="${w}" height="22" fill="${fill("shade")}"/><path d="M1 1h${w - 2}" stroke="#fff" opacity=".5"/><path d="M0 5h${w}" stroke="#432714" opacity=".5"/><rect x="${w / 2 - 5}" width="10" height="9" fill="#ffe4a0" opacity=".55"/><rect x="5" y="9" width="25" height="10" rx="1" fill="#fff9e9"/><text x="8" y="17" font-size="9" font-weight="700" fill="#463427">${label}</text><path d="M${w - 10} 14h6m-6 2h6m-6 2h6" stroke="#382414" opacity=".5"/></g>`;
+      `<g transform="translate(${x} ${y})"><g class="box b-${label}"><rect y="2" width="${w}" height="23" rx="2" fill="#241708" opacity=".36"/><rect width="${w}" height="22" rx="2" fill="${c}"/><rect width="${w}" height="22" fill="${fill("shade")}"/><path d="M1 1h${w - 2}" stroke="#fff" opacity=".5"/><path d="M0 5h${w}" stroke="#432714" opacity=".5"/><rect x="${w / 2 - 5}" width="10" height="9" fill="#ffe4a0" opacity=".55"/><rect x="5" y="9" width="25" height="10" rx="1" fill="#fff9e9"/><text x="8" y="17" font-size="9" font-weight="700" fill="#463427">${label}</text><path d="M${w - 10} 14h6m-6 2h6m-6 2h6" stroke="#382414" opacity=".5"/></g></g>`;
   return `<svg class="scene" viewBox="0 0 520 90" preserveAspectRatio="none"><defs>${[
     ["wall", d ? "#1e2b40" : "#ecf6ff", d ? "#37445b" : "#c3dcee"],
     ["wood", "#edbb81", "#99542e"],

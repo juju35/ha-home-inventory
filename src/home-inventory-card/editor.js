@@ -10,15 +10,16 @@ export class InventoryEditor extends HTMLElement {
   render() {
     if (!this.config || !this._hass) return;
     const t = messages(this._hass);
-    const html = `<label>${t.heading}<input name="title" value="${escapeText(this.config.title)}"></label><label>${t.theme}<select name="illustration_theme">${["auto", "day", "night"].map((k) => `<option value="${k}" ${this.config.illustration_theme === k ? "selected" : ""}>${t[k]}</option>`).join("")}</select></label>`;
+    const html = `<label>${t.heading}<input name="title" value="${escapeText(this.config.title)}"></label><label>${t.theme}<select name="illustration_theme">${["auto", "day", "night"].map((k) => `<option value="${k}" ${this.config.illustration_theme === k ? "selected" : ""}>${t[k]}</option>`).join("")}</select></label><label class="check"><input type="checkbox" name="animations" ${this.config.animations === false ? "" : "checked"}>${t.animations}</label>`;
     if (html === this.content) return;
     this.content = html;
     const root = this.shadowRoot || this.attachShadow({ mode: "open" });
-    root.innerHTML = `<style>label{display:grid;gap:6px;margin:12px 0}input,select{padding:10px;font:inherit;color:inherit;background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:10px}</style>${html}`;
+    root.innerHTML = `<style>label{display:grid;gap:6px;margin:12px 0}input,select{padding:10px;font:inherit;color:inherit;background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:10px}.check{display:flex;align-items:center}</style>${html}`;
     root.addEventListener("change", this.update);
   }
   update = (e) => {
-    this.config = { ...this.config, [e.target.name]: e.target.value };
+    const { name, type, checked, value } = e.target;
+    this.config = { ...this.config, [name]: type === "checkbox" ? checked : value };
     this.dispatchEvent(
       new CustomEvent("config-changed", { detail: { config: this.config }, bubbles: true, composed: true }),
     );

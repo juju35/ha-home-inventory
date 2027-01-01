@@ -21,6 +21,7 @@ export default {
   "show_full": "Vis hele kortet",
   "show_compact": "Tilbage til kompakt visning",
   "heading": "Titel",
+  "animations": "Animationer",
   "theme": "Tema",
   "day": "Dag",
   "night": "Nat",

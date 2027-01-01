@@ -21,6 +21,7 @@ export default {
   "show_full": "Rādīt pilno karti",
   "show_compact": "Atpakaļ uz kompakto skatu",
   "heading": "Nosaukums",
+  "animations": "Animācijas",
   "theme": "Motīvs",
   "day": "Diena",
   "night": "Nakts",

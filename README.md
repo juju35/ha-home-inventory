@@ -87,6 +87,7 @@ type: custom:home-inventory-mini-card
 | Option | Cards | Editor | Default | Effect |
 |---|---|---|---|---|
 | `title` | Both | Yes | Inventory | Heading only. Does not filter records. |
+| `animations` | Both | Yes | `true` | The box of the items shown comes out of the shelf of the header, when its name is one of those drawn there (A1, A2, B1, B2, C1). `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them. |
 | `illustration_theme` | Both | Yes | `auto` | Follow the dashboard theme or choose `day` or `night`. |
 
 ### Actions and access
@@ -116,6 +117,12 @@ Diagnostics include record and photo counts only. Removing the integration delet
 | <img src="https://raw.githubusercontent.com/juju35/ha-home-inventory/main/screenshots/search.png" alt="search light" width="420"> | <img src="https://raw.githubusercontent.com/juju35/ha-home-inventory/main/screenshots/search-dark.png" alt="search dark" width="420"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-home-inventory/main/screenshots/box.png" alt="box light" width="420"> | <img src="https://raw.githubusercontent.com/juju35/ha-home-inventory/main/screenshots/box-dark.png" alt="box dark" width="420"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-home-inventory/main/screenshots/mini.png" alt="mini light" width="420"> | <img src="https://raw.githubusercontent.com/juju35/ha-home-inventory/main/screenshots/mini-dark.png" alt="mini dark" width="420"> |
+
+### Animations
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-home-inventory/main/screenshots/box-out.gif" alt="the box of the items shown comes out of the shelf, light" width="380"> | <img src="https://raw.githubusercontent.com/juju35/ha-home-inventory/main/screenshots/box-out-dark.gif" alt="the box of the items shown comes out of the shelf, dark" width="380"> |
 
 ## How it works
 

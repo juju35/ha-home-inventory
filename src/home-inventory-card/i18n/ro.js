@@ -21,6 +21,7 @@ export default {
   "show_full": "Afișează cardul complet",
   "show_compact": "Înapoi la vizualizarea compactă",
   "heading": "Titlu",
+  "animations": "Animații",
   "theme": "Temă",
   "day": "Zi",
   "night": "Noapte",

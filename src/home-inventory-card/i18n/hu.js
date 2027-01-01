@@ -21,6 +21,7 @@ export default {
   "show_full": "Teljes kártya megjelenítése",
   "show_compact": "Vissza a kompakt nézethez",
   "heading": "Cím",
+  "animations": "Animációk",
   "theme": "Téma",
   "day": "Nappal",
   "night": "Éjszaka",
