@@ -21,6 +21,7 @@ export default {
   "show_full": "Show the full card",
   "show_compact": "Back to the compact view",
   "heading": "Title",
+  "animations": "Animations",
   "theme": "Theme",
   "day": "Day",
   "night": "Night",

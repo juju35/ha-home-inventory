@@ -21,6 +21,7 @@ export default {
   "show_full": "Zobrazit celou kartu",
   "show_compact": "Zpět na kompaktní zobrazení",
   "heading": "Název",
+  "animations": "Animace",
   "theme": "Motiv",
   "day": "Den",
   "night": "Noc",

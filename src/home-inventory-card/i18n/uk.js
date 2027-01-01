@@ -21,6 +21,7 @@ export default {
   "show_full": "Показати повну картку",
   "show_compact": "Повернутися до компактного вигляду",
   "heading": "Назва",
+  "animations": "Анімації",
   "theme": "Тема",
   "day": "День",
   "night": "Ніч",

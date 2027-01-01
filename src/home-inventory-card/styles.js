@@ -39,5 +39,11 @@ dialog{background:var(--card-background-color,#fff);color:var(--primary-text-col
 dialog::backdrop{background:#0005}dialog img{max-width:100%;max-height:280px;display:block;margin:auto}
 form{display:grid;gap:9px}form label{display:block}input[type=checkbox]{width:auto;vertical-align:middle}
 output{color:var(--error-color,#c53434)}.warn{color:var(--error-color,#c53434)}
+/* The box of the items shown comes out of its shelf. */
+.box{transform-origin:27px 22px}
+@media (prefers-reduced-motion: no-preference) {
+  .out-A1 .b-A1,.out-A2 .b-A2,.out-B1 .b-B1,.out-B2 .b-B2,.out-C1 .b-C1{animation:hi-out 6s ease-in-out infinite}
+}
+@keyframes hi-out{0%,8%,62%,100%{transform:none}18%,52%{transform:translateY(-2px) scale(1.16)}26%,34%,42%{transform:translateY(-2px) scale(1.16) rotate(-3deg)}30%,38%{transform:translateY(-2px) scale(1.16) rotate(3deg)}}
 @container(max-width:410px){header{padding:0 9px;gap:5px}aside{background:var(--card-background-color,#fff);border-radius:16px}header b{font-size:16px}header div{width:calc(52% - 46px)}nav button span,.row>ha-icon{display:none}aside{right:4px}aside em{padding:4px 6px}}
 `;

@@ -126,3 +126,34 @@ test("the page keeps its place, an error stays shown, a reload is followed", asy
     await browser.close();
   }
 });
+
+test("the box that is out goes on when a quantity changes, and another one starts afresh", async () => {
+  const browser = await chromium.launch({ executablePath: process.env.BROWSER_PATH });
+  try {
+    const page = await open(browser, "home-inventory-card");
+    const starts = await page.evaluate(async () => {
+      const list = (quantity) => ["A1", "B2"].map((box, i) => ({ ...window.items[i], room: "R", cupboard: "S", box, quantity }));
+      const show = (revision, box) => {
+        window.card.path = ["R", "S", box];
+        window.send({ revision, items: list(revision) });
+      };
+      const out = async () => {
+        const [run] = window.root.getAnimations();
+        await run.ready;
+        return [run.effect.target.getAttribute("class"), run.startTime];
+      };
+      const seen = [];
+      for (const [revision, box] of [[2, "A1"], [3, "A1"], [4, "B2"]]) {
+        show(revision, box);
+        seen.push(await out());
+        await window.wait(200);
+      }
+      return seen;
+    });
+    assert.deepEqual(starts.map(([name]) => name), ["box b-A1", "box b-A1", "box b-B2"]);
+    assert.equal(starts[1][1], starts[0][1]);
+    assert.ok(starts[2][1] > starts[1][1] + 300);
+  } finally {
+    await browser.close();
+  }
+});

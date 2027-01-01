@@ -196,7 +196,10 @@ export class InventoryCard extends HTMLElement {
       ? `<button type="button" class="detail" data-do="toggle" title="${label}" aria-label="${label}" aria-expanded="${this.expanded ? "true" : "false"}">${icon(mini ? "arrow-expand" : "arrow-collapse")}</button>`
       : "";
     const count = `<em>${this.admin ? "× " + total : "—"}</em>`;
-    const header = `<header class="${night ? "night" : ""}">${scenes.get(night)}<i>${icon("package-variant-closed")}</i>
+    // The items shown are all in one box: it is the one that comes out, when the drawing has it.
+    const boxes = new Set(this.rows.map((r) => (r.key ? r.box.trim().toUpperCase() : "")));
+    const [out] = boxes.size === 1 && SCENE_BOXES.includes([...boxes][0]) ? boxes : [""];
+    const header = `<header class="${night ? "night" : ""}${out && ` out-${out}`}">${scenes.get(night)}<i>${icon("package-variant-closed")}</i>
       <div><b>${escapeText(this.config.title || t.title)}</b><small title="${escapeText(sub)}">${escapeText(sub)}</small>${this.mini ? count : ""}</div>
       ${this.mini ? detail : `<aside>${count}</aside>`}</header>`;
     const parts = { header };
@@ -228,12 +231,19 @@ export class InventoryCard extends HTMLElement {
     const { activeElement } = this.shadowRoot;
     const focused = activeElement?.dataset.do;
     const scroll = moved ? 0 : this.card.querySelector("section")?.scrollTop || 0;
+    // The box already out goes on from where it was when its header is written again; another one starts afresh.
+    const moving = () => this.shadowRoot.getAnimations().find((run) => run.animationName === "hi-out");
+    const before = this._parts?.header === parts.header ? null : moving();
+    const since = before?.startTime;
+    const label = before?.effect.target.getAttribute("class");
     if (!this._parts || "nav" in this._parts !== "nav" in parts) {
       this.card.innerHTML = `<div class="top"></div>${"nav" in parts ? "<main><nav></nav><output></output><section></section><footer></footer></main>" : ""}`;
       this._parts = {};
     }
     for (const [name, html] of Object.entries(parts))
       if (this._parts[name] !== html) this.card.querySelector(name === "header" ? ".top" : name).innerHTML = html;
+    const after = since == null ? null : moving();
+    if (after && after.effect.target.getAttribute("class") === label) after.startTime = since;
     this._parts = parts;
     const section = this.card.querySelector("section");
     if (section && section.scrollTop !== scroll) section.scrollTop = scroll;

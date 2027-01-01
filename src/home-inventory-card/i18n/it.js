@@ -21,6 +21,7 @@ export default {
   "show_full": "Mostra la scheda completa",
   "show_compact": "Torna alla vista compatta",
   "heading": "Titolo",
+  "animations": "Animazioni",
   "theme": "Tema",
   "day": "Giorno",
   "night": "Notte",

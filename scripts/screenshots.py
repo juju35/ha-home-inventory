@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 
+from gif import record_gif
 from playwright.sync_api import sync_playwright
 
 ROOT = Path("custom_components/home_inventory/frontend")
@@ -114,6 +115,7 @@ def render(page, dark):
     for _ in range(3):
         page.locator(".row").first.click()
     shot("box")
+    record_gif(page, "home-inventory-card", "box-out" + ("-dark" if dark else ""), 6000)
     page.locator("[data-do=label]").click()
     image = page.locator("dialog img")
     image.wait_for(timeout=4000)

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 - 2027-01-01
+
+### Features
+- **The header moves**: the box of the items shown comes out of the shelf of the header, when its name is one of those drawn there (A1, A2, B1, B2, C1).
+- **`animations: false`**: stops everything that moves in one card, and keeps its states and its buttons. In YAML and in the visual editor, for the full card and the mini card. The reduced motion setting of the system stops it everywhere.
+
 ## 1.0.3 - 2027-01-01
 
 ### Fixes

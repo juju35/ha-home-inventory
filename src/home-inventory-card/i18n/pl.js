@@ -21,6 +21,7 @@ export default {
   "show_full": "Pokaż pełną kartę",
   "show_compact": "Wróć do widoku kompaktowego",
   "heading": "Tytuł",
+  "animations": "Animacje",
   "theme": "Motyw",
   "day": "Dzień",
   "night": "Noc",
